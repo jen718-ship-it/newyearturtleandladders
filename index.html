@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>New Year 100</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Fredoka -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-deep: #0b2545;
+      --bg-mid: #0b4f6c;
+      --bg-green: #0f6b5e;
+    }
+
+    body {
+      font-family: 'Fredoka', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(160deg, #0d3b66 0%, #0b4f6c 48%, #0f6b5e 100%);
+      color: #f0f9ff;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Icon-only interactive buttons */
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .icon-btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.07);
+    }
+    .icon-btn:active {
+      transform: translateY(2px);
+    }
+
+    /* Plain Blue & Green Board Tiles */
+    .board-tile {
+      position: relative;
+      border-radius: 0.65rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.14s ease, filter 0.2s ease, opacity 0.2s ease, box-shadow 0.14s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .board-tile:hover {
+      transform: scale(1.06);
+      z-index: 2;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.28);
+    }
+    .board-tile:active {
+      transform: scale(0.95);
+    }
+    .board-tile.visited {
+      opacity: 0.42;
+      filter: saturate(0.45);
+    }
+    .board-tile.visited::after {
+      content: '';
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      background: #e0f2fe;
+      box-shadow: 0 0 5px rgba(255, 255, 255, 0.95);
+    }
+
+    /* Big Window Modal Pop Animation */
+    @keyframes modalPop {
+      0% { transform: scale(0.8); opacity: 0; }
+      70% { transform: scale(1.03); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .modal-pop {
+      animation: modalPop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* Wrong Answer Shake */
+    @keyframes shakeWrong {
+      0%, 100% { transform: translateX(0); }
+      18% { transform: translateX(-10px) rotate(-1.5deg); }
+      36% { transform: translateX(10px) rotate(1.5deg); }
+      54% { transform: translateX(-8px) rotate(-1deg); }
+      72% { transform: translateX(8px) rotate(1deg); }
+      90% { transform: translateX(-4px); }
+    }
+    .shake {
+      animation: shakeWrong 0.48s ease;
+    }
+
+    /* Correct Answer Glow */
+    @keyframes pulseMint {
+      0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.9); }
+      70% { box-shadow: 0 0 0 18px rgba(52, 211, 153, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+    }
+    .correct-glow {
+      animation: pulseMint 0.65s ease;
+    }
+
+    /* Multi-layered SVG Fireworks Overlay */
+    #fireworks-layer {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 120;
+    }
+    @keyframes fwBurst {
+      0% { transform: translate(0, 0) scale(0.3); opacity: 1; }
+      70% { opacity: 1; }
+      100% { transform: translate(var(--dx), var(--dy)) scale(1.1); opacity: 0; }
+    }
+    .fw-particle {
+      animation: fwBurst 1.15s cubic-bezier(0.12, 0.85, 0.3, 1) forwards;
+    }
+    @keyframes fwLineDraw {
+      0% { stroke-dashoffset: var(--len, 120); opacity: 0.2; }
+      35% { opacity: 1; }
+      75% { stroke-dashoffset: 0; opacity: 0.92; }
+      100% { stroke-dashoffset: calc(var(--len, 120) * -0.35); opacity: 0; }
+    }
+    .fw-line {
+      stroke-linecap: round;
+      fill: none;
+      animation: fwLineDraw 1.15s cubic-bezier(0.15, 0.8, 0.3, 1) forwards;
+    }
+    @keyframes fwDashDraw {
+      0% { stroke-dashoffset: 60; opacity: 0.2; }
+      30% { opacity: 1; }
+      100% { stroke-dashoffset: -48; opacity: 0; }
+    }
+    .fw-dashed-line {
+      stroke-linecap: round;
+      fill: none;
+      animation: fwDashDraw 1.2s ease-out forwards;
+    }
+    @keyframes fwRing {
+      0% { r: 2; opacity: 0.95; stroke-width: 4; }
+      100% { r: 72; opacity: 0; stroke-width: 0.5; }
+    }
+    .fw-ring {
+      animation: fwRing 0.9s ease-out forwards;
+    }
+    @keyframes fwCoreFlash {
+      0% { transform: scale(0.2); opacity: 1; }
+      30% { transform: scale(1.45); opacity: 0.95; }
+      100% { transform: scale(0.4); opacity: 0; }
+    }
+    .fw-core {
+      animation: fwCoreFlash 0.55s ease-out forwards;
+    }
+
+    /* Wrong Answer Red "X" Flash Overlay */
+    #wrong-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 115;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle, rgba(244, 63, 94, 0.18) 0%, rgba(190, 18, 60, 0.4) 100%);
+      opacity: 0;
+      visibility: hidden;
+    }
+    @keyframes wrongFlashBg {
+      0% { opacity: 0; visibility: visible; }
+      18% { opacity: 1; }
+      75% { opacity: 0.9; }
+      100% { opacity: 0; visibility: hidden; }
+    }
+    #wrong-overlay.active {
+      animation: wrongFlashBg 0.72s ease-out forwards;
+    }
+    @keyframes wrongXPop {
+      0% { transform: scale(0.35) rotate(-12deg); opacity: 0; }
+      22% { transform: scale(1.12) rotate(4deg); opacity: 1; }
+      40% { transform: scale(0.96) rotate(-2deg); opacity: 1; }
+      75% { transform: scale(1.02) rotate(0deg); opacity: 1; }
+      100% { transform: scale(0.85) rotate(0deg); opacity: 0; }
+    }
+    #wrong-overlay.active .wrong-x-svg {
+      animation: wrongXPop 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-emerald-300 selection:text-slate-900">
+  <!-- Fullscreen SVG Fireworks Celebration Overlay -->
+  <svg id="fireworks-layer" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+
+  <!-- Fullscreen Red "X" Wrong Answer Flash Overlay -->
+  <div id="wrong-overlay" aria-hidden="true">
+    <svg class="wrong-x-svg w-44 h-44 sm:w-64 sm:h-64 drop-shadow-[0_0_28px_rgba(244,63,94,0.95)]" viewBox="0 0 120 120">
+      <circle cx="60" cy="60" r="52" fill="rgba(136,19,55,0.45)" stroke="#fb7185" stroke-width="6" />
+      <line x1="34" y1="34" x2="86" y2="86" stroke="#ffffff" stroke-width="14" stroke-linecap="round" />
+      <line x1="86" y1="34" x2="34" y2="86" stroke="#ffffff" stroke-width="14" stroke-linecap="round" />
+      <line x1="34" y1="34" x2="86" y2="86" stroke="#f43f5e" stroke-width="8" stroke-linecap="round" />
+      <line x1="86" y1="34" x2="34" y2="86" stroke="#f43f5e" stroke-width="8" stroke-linecap="round" />
+    </svg>
+  </div>
+
+  <!-- Hidden File Input for Teacher Asset Loader -->
+  <input
+    id="asset-file-input"
+    type="file"
+    multiple
+    accept="image/*,audio/*,.png,.jpg,.jpeg,.webp,.gif,.svg,.mp3,.wav,.ogg,.m4a"
+    class="hidden"
+  />
+
+  <!-- Main App Container -->
+  <div class="max-w-4xl mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col items-center gap-4 sm:gap-5">
+    <!-- Top Icon-Only Toolbar -->
+    <header class="w-full max-w-[760px] flex items-center justify-between gap-3">
+      <!-- Mode Toggle (Board / Quiz) -->
+      <div class="flex items-center gap-2 bg-white/10 backdrop-blur-sm border border-sky-200/30 rounded-2xl p-1.5 shadow-lg">
+        <!-- 1. Grid / Board Mode Icon -->
+        <button
+          id="tab-board"
+          type="button"
+          aria-label="Board Mode"
+          onclick="switchMode('board')"
+          class="icon-btn w-12 h-12 rounded-xl bg-gradient-to-b from-sky-400 to-blue-600 text-white shadow-lg border border-sky-200/80"
+        >
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <rect x="3" y="3" width="5" height="5" rx="1.2" />
+            <rect x="9.5" y="3" width="5" height="5" rx="1.2" />
+            <rect x="16" y="3" width="5" height="5" rx="1.2" />
+            <rect x="3" y="9.5" width="5" height="5" rx="1.2" />
+            <rect x="9.5" y="9.5" width="5" height="5" rx="1.2" />
+            <rect x="16" y="9.5" width="5" height="5" rx="1.2" />
+            <rect x="3" y="16" width="5" height="5" rx="1.2" />
+            <rect x="9.5" y="16" width="5" height="5" rx="1.2" />
+            <rect x="16" y="16" width="5" height="5" rx="1.2" />
+          </svg>
+        </button>
+
+        <!-- 2. Quiz Mode Icon (Headphones) -->
+        <button
+          id="tab-quiz"
+          type="button"
+          aria-label="Quiz Mode"
+          onclick="switchMode('quiz')"
+          class="icon-btn w-12 h-12 rounded-xl bg-transparent text-sky-100 hover:bg-white/15"
+        >
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 18v-6a9 9 0 0 1 18 0v6" />
+            <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3z" />
+            <path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Right Action Buttons (Icon Only) -->
+      <div class="flex items-center gap-2">
+        <!-- 3. Folder / Asset Upload Button -->
+        <button
+          id="btn-assets"
+          type="button"
+          aria-label="Load Assets"
+          onclick="openAssetModal()"
+          class="icon-btn w-12 h-12 rounded-2xl bg-white/15 hover:bg-white/25 text-sky-100 shadow-lg border border-sky-200/40"
+        >
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z" />
+          </svg>
+        </button>
+
+        <!-- 4. Reset Icon Button -->
+        <button
+          id="btn-reset"
+          type="button"
+          aria-label="Reset"
+          onclick="handleResetAction()"
+          class="icon-btn w-12 h-12 rounded-2xl bg-gradient-to-b from-sky-500 to-teal-600 text-white shadow-lg border border-sky-200/80"
+        >
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+            <path d="M3 3v5h5" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- =========================================================
+         MODE 1: PLAIN 10x10 BLUE & GREEN BOARD (1-100)
+         ========================================================= -->
+    <main id="view-board" class="w-full max-w-[760px]">
+      <div class="bg-white/10 backdrop-blur-sm border-2 border-sky-200/35 rounded-3xl p-2.5 sm:p-4 shadow-2xl">
+        <div id="game-board" class="grid grid-cols-10 grid-rows-10 gap-1.5 sm:gap-2 w-full aspect-square"></div>
+      </div>
+    </main>
+
+    <!-- =========================================================
+         MODE 2: QUIZ MODE (10-ITEM MASTERY QUEUE)
+         ========================================================= -->
+    <main id="view-quiz" class="hidden w-full max-w-[760px] flex-col gap-4 items-center">
+      <!-- 10 Progress Dots -->
+      <div class="w-full bg-white/10 backdrop-blur-sm border border-sky-200/30 rounded-2xl px-4 py-3.5 flex items-center justify-center gap-2.5 shadow-lg">
+        <div id="quiz-dots" class="flex items-center justify-center gap-2 sm:gap-3 flex-wrap"></div>
+      </div>
+
+      <!-- Active Quiz Panel -->
+      <div id="quiz-active-panel" class="w-full bg-white/10 backdrop-blur-sm border-2 border-sky-200/35 rounded-3xl p-5 sm:p-7 shadow-2xl flex flex-col items-center gap-6">
+        <!-- Big Replay Voice Button -->
+        <button
+          type="button"
+          id="btn-play-prompt"
+          aria-label="Play Audio"
+          onclick="playCurrentQuizVoice()"
+          class="icon-btn w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-b from-emerald-300 via-emerald-500 to-teal-600 text-white shadow-2xl border-4 border-sky-100"
+        >
+          <svg class="w-10 h-10 sm:w-12 sm:h-12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" fill-opacity="0.25" />
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+          </svg>
+        </button>
+
+        <!-- 4 Clickable New Year Picture Choices -->
+        <div id="quiz-options-grid" class="grid grid-cols-2 gap-3 sm:gap-5 w-full max-w-xl"></div>
+      </div>
+
+      <!-- Completion Screen (Icon Only Finale) -->
+      <div
+        id="quiz-complete-panel"
+        class="hidden w-full bg-white/15 backdrop-blur-md border-2 border-emerald-300/70 rounded-3xl p-10 sm:p-14 shadow-2xl flex-col items-center justify-center gap-7"
+      >
+        <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-gradient-to-b from-emerald-300 to-teal-500 flex items-center justify-center shadow-2xl border-4 border-sky-100">
+          <svg class="w-14 h-14 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+            <path d="M4 22h16" />
+            <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+            <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+            <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+          </svg>
+        </div>
+
+        <div class="flex items-center gap-4">
+          <button
+            type="button"
+            aria-label="Restart Quiz"
+            onclick="startQuiz()"
+            class="icon-btn w-16 h-16 rounded-2xl bg-gradient-to-b from-emerald-400 to-emerald-600 text-white shadow-xl border-2 border-emerald-100"
+          >
+            <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+              <path d="M3 3v5h5" />
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            aria-label="Board Mode"
+            onclick="switchMode('board')"
+            class="icon-btn w-16 h-16 rounded-2xl bg-gradient-to-b from-sky-400 to-blue-600 text-white shadow-xl border-2 border-sky-100"
+          >
+            <svg class="w-8 h-8" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <rect x="3" y="3" width="5" height="5" rx="1.2" />
+              <rect x="9.5" y="3" width="5" height="5" rx="1.2" />
+              <rect x="16" y="3" width="5" height="5" rx="1.2" />
+              <rect x="3" y="9.5" width="5" height="5" rx="1.2" />
+              <rect x="9.5" y="9.5" width="5" height="5" rx="1.2" />
+              <rect x="16" y="9.5" width="5" height="5" rx="1.2" />
+              <rect x="3" y="16" width="5" height="5" rx="1.2" />
+              <rect x="9.5" y="16" width="5" height="5" rx="1.2" />
+              <rect x="16" y="16" width="5" height="5" rx="1.2" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- =========================================================
+       BIG WINDOW MODAL (BOARD MODE TILE REVEAL)
+       ========================================================= -->
+  <div
+    id="tile-modal"
+    class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm items-center justify-center p-4"
+    onclick="if (event.target === this) closeTileModal()"
+  >
+    <div class="modal-pop relative bg-white rounded-[2rem] border-4 border-sky-300 shadow-2xl w-full max-w-md sm:max-w-lg aspect-square p-6 sm:p-8 flex flex-col items-center justify-center gap-5">
+      <!-- Close X Icon Button -->
+      <button
+        type="button"
+        aria-label="Close"
+        onclick="closeTileModal()"
+        class="icon-btn absolute top-3.5 right-3.5 w-12 h-12 rounded-full bg-gradient-to-b from-sky-400 to-blue-600 text-white shadow-lg border-2 border-white"
+      >
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6 6 18" />
+          <path d="m6 6 12 12" />
+        </svg>
+      </button>
+
+      <!-- Large Picture Display -->
+      <div id="tile-modal-visual" class="w-full flex-1 flex items-center justify-center overflow-hidden p-2"></div>
+
+      <!-- Replay Audio Speaker Icon Button -->
+      <button
+        type="button"
+        aria-label="Replay Audio"
+        onclick="replayModalAudio()"
+        class="icon-btn w-16 h-16 rounded-full bg-gradient-to-b from-emerald-400 to-teal-600 text-white shadow-xl border-4 border-emerald-100 shrink-0"
+      >
+        <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" fill-opacity="0.25" />
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       ICON-ONLY ASSET UPLOAD MODAL (DRAG/DROP OR SELECT FILES)
+       ========================================================= -->
+  <div
+    id="asset-modal"
+    class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm items-center justify-center p-4"
+    onclick="if (event.target === this) closeAssetModal()"
+  >
+    <div
+      id="asset-dropzone"
+      class="modal-pop relative bg-gradient-to-br from-sky-900 to-teal-900 rounded-3xl border-2 border-dashed border-sky-300/70 shadow-2xl w-full max-w-md p-6 flex flex-col items-center gap-5 transition-colors"
+    >
+      <!-- Close X -->
+      <button
+        type="button"
+        aria-label="Close"
+        onclick="closeAssetModal()"
+        class="icon-btn absolute top-3 right-3 w-10 h-10 rounded-full bg-white/15 text-white hover:bg-white/25"
+      >
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6 6 18" />
+          <path d="m6 6 12 12" />
+        </svg>
+      </button>
+
+      <!-- Big Upload Icon Button -->
+      <button
+        type="button"
+        aria-label="Select Files"
+        onclick="document.getElementById('asset-file-input').click()"
+        class="icon-btn w-20 h-20 rounded-2xl bg-gradient-to-b from-emerald-400 to-teal-600 text-white shadow-xl border-2 border-emerald-200"
+      >
+        <svg class="w-10 h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="17 8 12 3 7 8" />
+          <line x1="12" x2="12" y1="3" y2="15" />
+        </svg>
+      </button>
+
+      <!-- 4-item Status Grid (Green dot = Image loaded, Blue dot = Audio loaded) -->
+      <div id="asset-status-grid" class="grid grid-cols-4 gap-3 w-full"></div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. VOCABULARY CONFIGURATION & FALLBACK SVGs (NO TEXT)
+       ========================================================================= */
+    const VOCAB_ITEMS = [
+      {
+        id: 'balloon',
+        speakText: 'balloon',
+        imageSources: ['balloon_2.png', 'balloon.png'],
+        audioSources: ['balloon_2.mp3', 'balloon.mp3'],
+        uploadedImageUrl: '',
+        uploadedAudioUrl: '',
+        svg: `
+          <svg viewBox="0 0 120 120" class="w-full h-full" aria-hidden="true">
+            <path d="M60 76 C52 86, 68 94, 58 104 C54 109, 63 113, 60 117" fill="none" stroke="#facc15" stroke-width="4" stroke-linecap="round"/>
+            <polygon points="55,73 65,73 69,80 51,80" fill="#ef4444"/>
+            <ellipse cx="60" cy="43" rx="28" ry="33" fill="#f87171" stroke="#dc2626" stroke-width="2.5"/>
+            <path d="M44 26 C40 34, 41 44, 45 49" fill="none" stroke="#fef08a" stroke-width="6" stroke-linecap="round"/>
+            <circle cx="46" cy="57" r="3.2" fill="#fef08a"/>
+            <rect x="53" y="71" width="14" height="4" rx="2" fill="#facc15"/>
+          </svg>
+        `
+      },
+      {
+        id: 'firecrackers',
+        speakText: 'firecrackers',
+        imageSources: ['firecrackers_2.png', 'firecrackers.png'],
+        audioSources: ['firecrackers_2.mp3', 'firecrackers.mp3'],
+        uploadedImageUrl: '',
+        uploadedAudioUrl: '',
+        svg: `
+          <svg viewBox="0 0 120 120" class="w-full h-full" aria-hidden="true">
+            <g transform="rotate(-14 34 68)">
+              <rect x="22" y="42" width="24" height="54" rx="4" fill="#dc2626" stroke="#991b1b" stroke-width="2"/>
+              <rect x="22" y="49" width="24" height="5" fill="#fbbf24"/>
+              <rect x="22" y="81" width="24" height="5" fill="#fbbf24"/>
+              <polygon points="34,58 37,65 44,65 38,69 40,76 34,72 28,76 30,69 24,65 31,65" fill="#fde047"/>
+              <path d="M34 42 C34 32, 28 30, 31 23" fill="none" stroke="#1f2937" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="31" cy="20" r="3.5" fill="#facc15"/>
+              <circle cx="24" cy="24" r="2.2" fill="#ef4444"/>
+            </g>
+            <g transform="rotate(14 86 68)">
+              <rect x="74" y="42" width="24" height="54" rx="4" fill="#dc2626" stroke="#991b1b" stroke-width="2"/>
+              <rect x="74" y="49" width="24" height="5" fill="#fbbf24"/>
+              <rect x="74" y="81" width="24" height="5" fill="#fbbf24"/>
+              <polygon points="86,58 89,65 96,65 90,69 92,76 86,72 80,76 82,69 76,65 83,65" fill="#fde047"/>
+              <path d="M86 42 C86 32, 92 30, 89 23" fill="none" stroke="#1f2937" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="89" cy="20" r="3.5" fill="#facc15"/>
+              <circle cx="96" cy="24" r="2.2" fill="#ef4444"/>
+            </g>
+            <g>
+              <rect x="46" y="34" width="28" height="62" rx="4" fill="#ef4444" stroke="#991b1b" stroke-width="2.5"/>
+              <rect x="46" y="43" width="28" height="5.5" fill="#fbbf24"/>
+              <rect x="46" y="80" width="28" height="5.5" fill="#fbbf24"/>
+              <polygon points="60,52 63.5,61 72,61 65,66.5 67.5,75 60,69.5 52.5,75 55,66.5 48,61 56.5,61" fill="#fde047"/>
+              <path d="M60 34 C60 22, 65 20, 61 13" fill="none" stroke="#1f2937" stroke-width="3.5" stroke-linecap="round"/>
+              <circle cx="61" cy="11" r="4" fill="#facc15"/>
+              <circle cx="53" cy="14" r="2.5" fill="#ef4444"/>
+              <circle cx="69" cy="15" r="2.5" fill="#fbbf24"/>
+            </g>
+          </svg>
+        `
+      },
+      {
+        id: 'fireworks',
+        speakText: 'fireworks',
+        imageSources: ['fireworks_2.png', 'fireworks.png'],
+        audioSources: ['fireworks_2.mp3', 'fireworks.mp3'],
+        uploadedImageUrl: '',
+        uploadedAudioUrl: '',
+        svg: `
+          <svg viewBox="0 0 120 120" class="w-full h-full" aria-hidden="true">
+            <rect x="6" y="6" width="108" height="108" rx="20" fill="#0c4a6e"/>
+            <g stroke-linecap="round" fill="none">
+              <path d="M60 56 Q60 34 60 16" stroke="#fbbf24" stroke-width="4.5"/>
+              <path d="M60 56 Q72 34 86 22" stroke="#f59e0b" stroke-width="4"/>
+              <path d="M60 56 Q80 42 100 40" stroke="#fde047" stroke-width="4.5"/>
+              <path d="M60 56 Q82 60 98 72" stroke="#fbbf24" stroke-width="4"/>
+              <path d="M60 56 Q72 78 82 96" stroke="#f59e0b" stroke-width="4"/>
+              <path d="M60 56 Q58 80 56 102" stroke="#fde047" stroke-width="4.5"/>
+              <path d="M60 56 Q44 76 34 94" stroke="#fbbf24" stroke-width="4"/>
+              <path d="M60 56 Q38 64 20 74" stroke="#f59e0b" stroke-width="4"/>
+              <path d="M60 56 Q36 46 20 40" stroke="#fde047" stroke-width="4.5"/>
+              <path d="M60 56 Q44 36 32 22" stroke="#fbbf24" stroke-width="4"/>
+            </g>
+            <g fill="#fef08a">
+              <circle cx="60" cy="12" r="3.5"/>
+              <circle cx="91" cy="19" r="3.2"/>
+              <circle cx="105" cy="40" r="3.5"/>
+              <circle cx="102" cy="76" r="3.2"/>
+              <circle cx="85" cy="100" r="3.2"/>
+              <circle cx="56" cy="107" r="3.5"/>
+              <circle cx="30" cy="98" r="3.2"/>
+              <circle cx="15" cy="77" r="3.2"/>
+              <circle cx="15" cy="37" r="3.5"/>
+              <circle cx="28" cy="19" r="3.2"/>
+            </g>
+            <circle cx="60" cy="56" r="6" fill="#fffbeb"/>
+          </svg>
+        `
+      },
+      {
+        id: 'happy_new_year',
+        speakText: 'happy new year',
+        imageSources: ['happy new year_2.png', 'happy new year.png'],
+        audioSources: ['happy new year_2.mp3', 'happy new year.mp3'],
+        uploadedImageUrl: '',
+        uploadedAudioUrl: '',
+        svg: `
+          <svg viewBox="0 0 120 120" class="w-full h-full" aria-hidden="true">
+            <rect x="6" y="6" width="108" height="108" rx="22" fill="#0ea5e9" stroke="#0369a1" stroke-width="3"/>
+            <g fill="#fef08a">
+              <polygon points="60,16 68,42 96,42 73,58 82,85 60,68 38,85 47,58 24,42 52,42"/>
+            </g>
+            <circle cx="60" cy="54" r="11" fill="#34d399" stroke="#ffffff" stroke-width="3"/>
+            <circle cx="24" cy="24" r="5" fill="#fde047"/>
+            <circle cx="96" cy="24" r="4.5" fill="#a7f3d0"/>
+            <circle cx="26" cy="96" r="4.5" fill="#bae6fd"/>
+            <circle cx="95" cy="94" r="5.5" fill="#fde047"/>
+          </svg>
+        `
+      }
+    ];
+
+    // Image loader with fallback chain: uploaded objectURL -> _2.png -> .png -> inline SVG
+    function renderVocabVisual(container, item) {
+      container.innerHTML = '';
+      if (item.uploadedImageUrl) {
+        const img = document.createElement('img');
+        img.src = item.uploadedImageUrl;
+        img.alt = '';
+        img.className = 'w-full h-full object-contain pointer-events-none select-none';
+        container.appendChild(img);
+        return;
+      }
+
+      const sources = [...item.imageSources];
+      let idx = 0;
+
+      const tryNext = () => {
+        if (idx >= sources.length) {
+          container.innerHTML = item.svg;
+          return;
+        }
+        const img = document.createElement('img');
+        img.src = sources[idx++];
+        img.alt = '';
+        img.className = 'w-full h-full object-contain pointer-events-none select-none';
+        img.onerror = tryNext;
+        container.innerHTML = '';
+        container.appendChild(img);
+      };
+
+      tryNext();
+    }
+
+    /* =========================================================================
+       2. WEB AUDIO ENGINE (MP3 / UPLOADED VOICE + FIREWORKS BOOM + FIRECRACKERS)
+       ========================================================================= */
+    let audioCtx = null;
+    let activeVoiceAudio = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function stopActiveVoice() {
+      if (activeVoiceAudio) {
+        try {
+          activeVoiceAudio.pause();
+          activeVoiceAudio.currentTime = 0;
+        } catch (err) {
+          // Ignore pause/reset errors
+        }
+        activeVoiceAudio = null;
+      }
+    }
+
+    function speakVocab(item) {
+      if (!item) return;
+      getAudioCtx();
+      stopActiveVoice();
+
+      if (item.uploadedAudioUrl) {
+        const audio = new Audio(item.uploadedAudioUrl);
+        activeVoiceAudio = audio;
+        audio.play().catch(() => {});
+        return;
+      }
+
+      const sources = [...item.audioSources];
+      let idx = 0;
+
+      const tryNextAudio = () => {
+        if (idx >= sources.length) {
+          activeVoiceAudio = null;
+          return;
+        }
+        const audio = new Audio(sources[idx++]);
+        activeVoiceAudio = audio;
+        audio.onerror = tryNextAudio;
+        audio.play().catch(() => tryNextAudio());
+      };
+
+      tryNextAudio();
+    }
+
+    // Synthesized Fireworks Boom + Sparkles (Correct Answer)
+    function playFireworksSound() {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+
+      const now = ctx.currentTime;
+      const bursts = [0, 0.22, 0.48];
+
+      bursts.forEach((offset) => {
+        const t = now + offset;
+
+        // Low boom
+        const osc = ctx.createOscillator();
+        const boomGain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(140, t);
+        osc.frequency.exponentialRampToValueAtTime(36, t + 0.35);
+        boomGain.gain.setValueAtTime(0.32, t);
+        boomGain.gain.exponentialRampToValueAtTime(0.001, t + 0.4);
+        osc.connect(boomGain).connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.42);
+
+        // High sparkle burst
+        const bufferSize = Math.floor(ctx.sampleRate * 0.28);
+        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.22));
+        }
+        const noise = ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(2200 + Math.random() * 1400, t);
+        filter.Q.setValueAtTime(1.2, t);
+
+        const nGain = ctx.createGain();
+        nGain.gain.setValueAtTime(0.22, t);
+        nGain.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+
+        noise.connect(filter).connect(nGain).connect(ctx.destination);
+        noise.start(t);
+      });
+    }
+
+    // Synthesized Firecrackers Crackling Pop (Wrong Answer)
+    function playFirecrackersSound() {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+
+      const now = ctx.currentTime;
+      const pops = 10;
+
+      for (let i = 0; i < pops; i++) {
+        const t = now + i * 0.055 + Math.random() * 0.025;
+        const dur = 0.045;
+        const bufferSize = Math.floor(ctx.sampleRate * dur);
+        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+
+        for (let s = 0; s < bufferSize; s++) {
+          data[s] = (Math.random() * 2 - 1) * Math.pow(1 - s / bufferSize, 2.5);
+        }
+
+        const noise = ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'highpass';
+        filter.frequency.setValueAtTime(900 + Math.random() * 900, t);
+
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.32, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+
+        noise.connect(filter).connect(gain).connect(ctx.destination);
+        noise.start(t);
+      }
+    }
+
+    /* =========================================================================
+       3. OFFLINE ASSET UPLOADER (SELECT OR DRAG & DROP)
+       ========================================================================= */
+    function ingestFiles(fileList) {
+      const files = Array.from(fileList || []);
+      files.forEach((file) => {
+        const name = file.name.toLowerCase();
+        const url = URL.createObjectURL(file);
+
+        VOCAB_ITEMS.forEach((item) => {
+          const idKey = item.id.replace(/_/g, ' ');
+          const matched = name.includes(idKey) || name.includes(item.id);
+          if (!matched) return;
+
+          if (file.type.startsWith('image/') || /\.(png|jpe?g|webp|gif|svg)$/i.test(name)) {
+            item.uploadedImageUrl = url;
+          } else if (file.type.startsWith('audio/') || /\.(mp3|wav|ogg|m4a)$/i.test(name)) {
+            item.uploadedAudioUrl = url;
+          }
+        });
+      });
+
+      renderAssetStatusGrid();
+      if (currentMode === 'quiz') {
+        renderQuizOptions();
+      }
+    }
+
+    document.getElementById('asset-file-input').addEventListener('change', (e) => {
+      ingestFiles(e.target.files);
+      e.target.value = '';
+    });
+
+    const dropzone = document.getElementById('asset-dropzone');
+    ['dragenter', 'dragover'].forEach((evtName) => {
+      dropzone.addEventListener(evtName, (e) => {
+        e.preventDefault();
+        dropzone.classList.add('border-emerald-300', 'bg-teal-800/90');
+      });
+    });
+    ['dragleave', 'drop'].forEach((evtName) => {
+      dropzone.addEventListener(evtName, (e) => {
+        e.preventDefault();
+        dropzone.classList.remove('border-emerald-300', 'bg-teal-800/90');
+      });
+    });
+    dropzone.addEventListener('drop', (e) => {
+      if (e.dataTransfer && e.dataTransfer.files) {
+        ingestFiles(e.dataTransfer.files);
+      }
+    });
+
+    function openAssetModal() {
+      renderAssetStatusGrid();
+      const modal = document.getElementById('asset-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeAssetModal() {
+      const modal = document.getElementById('asset-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderAssetStatusGrid() {
+      const grid = document.getElementById('asset-status-grid');
+      grid.innerHTML = '';
+
+      VOCAB_ITEMS.forEach((item) => {
+        const card = document.createElement('div');
+        card.className = 'bg-white/10 border border-sky-200/30 rounded-2xl p-2 flex flex-col items-center gap-2';
+
+        const thumb = document.createElement('div');
+        thumb.className = 'w-12 h-12 flex items-center justify-center bg-white rounded-xl p-1 overflow-hidden';
+        renderVocabVisual(thumb, item);
+
+        const dots = document.createElement('div');
+        dots.className = 'flex items-center gap-2';
+        dots.innerHTML = `
+          <span class="w-3 h-3 rounded-full ${item.uploadedImageUrl ? 'bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.9)]' : 'bg-white/25'}"></span>
+          <span class="w-3 h-3 rounded-full ${item.uploadedAudioUrl ? 'bg-sky-400 shadow-[0_0_6px_rgba(56,189,248,0.9)]' : 'bg-white/25'}"></span>
+        `;
+
+        card.appendChild(thumb);
+        card.appendChild(dots);
+        grid.appendChild(card);
+      });
+    }
+
+    /* =========================================================================
+       4. MULTI-LAYERED SVG FIREWORKS & WRONG "X" FLASH OVERLAY
+       ========================================================================= */
+    function triggerWrongFlash() {
+      const overlay = document.getElementById('wrong-overlay');
+      if (!overlay) return;
+      overlay.classList.remove('active');
+      void overlay.offsetWidth;
+      overlay.classList.add('active');
+    }
+
+    function triggerFireworksAnimation(burstCount = 5) {
+      const svg = document.getElementById('fireworks-layer');
+      if (!svg) return;
+      const NS = 'http://www.w3.org/2000/svg';
+      const palettes = [
+        ['#fde047', '#f59e0b', '#ffffff'],
+        ['#38bdf8', '#bae6fd', '#34d399'],
+        ['#34d399', '#a7f3d0', '#fde047'],
+        ['#fb7185', '#fda4af', '#fef08a'],
+        ['#a78bfa', '#38bdf8', '#ffffff']
+      ];
+
+      for (let b = 0; b < burstCount; b++) {
+        setTimeout(() => {
+          const cx = 130 + Math.random() * 740;
+          const cy = 100 + Math.random() * 380;
+          const palette = palettes[Math.floor(Math.random() * palettes.length)];
+          const mainColor = palette[0];
+          const secColor = palette[1];
+          const tipColor = palette[2];
+          const pattern = b % 3; // 0: chrysanthemum, 1: willow curved arcs, 2: double-ring starburst
+
+          const group = document.createElementNS(NS, 'g');
+          group.setAttribute('transform', `translate(${cx}, ${cy})`);
+
+          // Bright core flash
+          const core = document.createElementNS(NS, 'circle');
+          core.setAttribute('cx', '0');
+          core.setAttribute('cy', '0');
+          core.setAttribute('r', '10');
+          core.setAttribute('fill', '#ffffff');
+          core.classList.add('fw-core');
+          group.appendChild(core);
+
+          // Expanding shockwave ring (dashed on double-ring starbursts)
+          const ring = document.createElementNS(NS, 'circle');
+          ring.setAttribute('cx', '0');
+          ring.setAttribute('cy', '0');
+          ring.setAttribute('r', '4');
+          ring.setAttribute('fill', 'none');
+          ring.setAttribute('stroke', secColor);
+          ring.setAttribute('stroke-dasharray', pattern === 2 ? '8 6' : 'none');
+          ring.classList.add('fw-ring');
+          group.appendChild(ring);
+
+          const rays = pattern === 2 ? 16 : 20;
+          const baseRadius = pattern === 1 ? 105 : 88 + Math.random() * 32;
+
+          for (let i = 0; i < rays; i++) {
+            const angle = (Math.PI * 2 * i) / rays + (Math.random() - 0.5) * 0.1;
+            const rLen = baseRadius + (Math.random() - 0.5) * 28;
+            const endX = Math.cos(angle) * rLen;
+            const endY = Math.sin(angle) * rLen;
+
+            if (pattern === 1) {
+              // Curved willow trails (alternating solid & broken/dashed arcs)
+              const ctrlX = Math.cos(angle) * (rLen * 0.58);
+              const ctrlY = Math.sin(angle) * (rLen * 0.45) - 18;
+              const dropY = endY + 26;
+              const path = document.createElementNS(NS, 'path');
+              path.setAttribute('d', `M 0 0 Q ${ctrlX.toFixed(1)} ${ctrlY.toFixed(1)} ${endX.toFixed(1)} ${dropY.toFixed(1)}`);
+              path.setAttribute('stroke', i % 2 === 0 ? mainColor : secColor);
+              path.setAttribute('stroke-width', i % 3 === 0 ? '3' : '2');
+              if (i % 2 === 1) {
+                path.setAttribute('stroke-dasharray', '10 7');
+                path.classList.add('fw-dashed-line');
+              } else {
+                const len = Math.round(rLen * 1.35);
+                path.style.setProperty('--len', `${len}`);
+                path.setAttribute('stroke-dasharray', `${len}`);
+                path.classList.add('fw-line');
+              }
+              group.appendChild(path);
+            } else {
+              // Straight radiating solid & broken/dashed lines connecting center to dots
+              const line = document.createElementNS(NS, 'line');
+              const innerOffset = pattern === 2 && i % 2 === 1 ? 18 : 6;
+              line.setAttribute('x1', (Math.cos(angle) * innerOffset).toFixed(1));
+              line.setAttribute('y1', (Math.sin(angle) * innerOffset).toFixed(1));
+              line.setAttribute('x2', endX.toFixed(1));
+              line.setAttribute('y2', endY.toFixed(1));
+              line.setAttribute('stroke', i % 2 === 0 ? mainColor : secColor);
+              line.setAttribute('stroke-width', i % 2 === 0 ? '3.2' : '2.2');
+
+              if (i % 2 === 1) {
+                line.setAttribute('stroke-dasharray', '9 6 3 6');
+                line.classList.add('fw-dashed-line');
+              } else {
+                const len = Math.round(rLen);
+                line.style.setProperty('--len', `${len}`);
+                line.setAttribute('stroke-dasharray', `${len}`);
+                line.classList.add('fw-line');
+              }
+              group.appendChild(line);
+            }
+
+            // Outer glowing tip dot
+            const dot = document.createElementNS(NS, 'circle');
+            dot.setAttribute('cx', '0');
+            dot.setAttribute('cy', '0');
+            dot.setAttribute('r', i % 3 === 0 ? '4.5' : '3.2');
+            dot.setAttribute('fill', i % 2 === 0 ? tipColor : mainColor);
+            dot.style.setProperty('--dx', `${endX.toFixed(1)}px`);
+            dot.style.setProperty('--dy', `${(pattern === 1 ? endY + 26 : endY).toFixed(1)}px`);
+            dot.classList.add('fw-particle');
+            group.appendChild(dot);
+
+            // Inner ring dot for double-ring starburst & layered rays
+            if (pattern === 2 || i % 3 === 0) {
+              const midR = rLen * 0.52;
+              const midDot = document.createElementNS(NS, 'circle');
+              midDot.setAttribute('cx', '0');
+              midDot.setAttribute('cy', '0');
+              midDot.setAttribute('r', '2.6');
+              midDot.setAttribute('fill', secColor);
+              midDot.style.setProperty('--dx', `${(Math.cos(angle) * midR).toFixed(1)}px`);
+              midDot.style.setProperty('--dy', `${(Math.sin(angle) * midR).toFixed(1)}px`);
+              midDot.classList.add('fw-particle');
+              group.appendChild(midDot);
+            }
+          }
+
+          svg.appendChild(group);
+          setTimeout(() => {
+            if (group.parentNode) group.parentNode.removeChild(group);
+          }, 1350);
+        }, b * 190);
+      }
+    }
+
+    /* =========================================================================
+       5. MODE SWITCHING & HEADER ACTIONS
+       ========================================================================= */
+    let currentMode = 'board';
+
+    function switchMode(mode) {
+      currentMode = mode;
+      const boardView = document.getElementById('view-board');
+      const quizView = document.getElementById('view-quiz');
+      const tabBoard = document.getElementById('tab-board');
+      const tabQuiz = document.getElementById('tab-quiz');
+
+      const activeBoard = 'icon-btn w-12 h-12 rounded-xl bg-gradient-to-b from-sky-400 to-blue-600 text-white shadow-lg border border-sky-200/80';
+      const activeQuiz = 'icon-btn w-12 h-12 rounded-xl bg-gradient-to-b from-emerald-400 to-teal-600 text-white shadow-lg border border-emerald-200/80';
+      const inactive = 'icon-btn w-12 h-12 rounded-xl bg-transparent text-sky-100 hover:bg-white/15';
+
+      if (mode === 'board') {
+        boardView.classList.remove('hidden');
+        quizView.classList.add('hidden');
+        quizView.classList.remove('flex');
+        tabBoard.className = activeBoard;
+        tabQuiz.className = inactive;
+      } else {
+        boardView.classList.add('hidden');
+        quizView.classList.remove('hidden');
+        quizView.classList.add('flex');
+        tabQuiz.className = activeQuiz;
+        tabBoard.className = inactive;
+        if (!quizInitialized) {
+          startQuiz();
+        }
+      }
+    }
+
+    function handleResetAction() {
+      if (currentMode === 'board') {
+        buildBoard();
+      } else {
+        startQuiz();
+      }
+    }
+
+    /* =========================================================================
+       6. BOARD MODE: PLAIN 10x10 BLUE & GREEN GRID + BIG WINDOW MODAL
+       ========================================================================= */
+    let tileVocabMap = {};
+    let visitedSet = new Set();
+    let activeModalItem = null;
+
+    function buildBoard() {
+      const boardEl = document.getElementById('game-board');
+      boardEl.innerHTML = '';
+      tileVocabMap = {};
+      visitedSet.clear();
+
+      for (let i = 0; i < 100; i++) {
+        const num = i + 1;
+        const row = Math.floor(i / 10);
+        const col = i % 10;
+
+        const vocabItem = VOCAB_ITEMS[Math.floor(Math.random() * VOCAB_ITEMS.length)];
+        tileVocabMap[num] = vocabItem;
+
+        const isBlue = (row + col) % 2 === 0;
+        const bgClass = isBlue
+          ? 'bg-gradient-to-br from-sky-400 to-blue-600 border-sky-200/60 text-white'
+          : 'bg-gradient-to-br from-emerald-400 to-teal-600 border-emerald-200/60 text-white';
+
+        const tile = document.createElement('button');
+        tile.type = 'button';
+        tile.className = `board-tile border ${bgClass} shadow-sm`;
+        tile.dataset.num = String(num);
+        tile.innerHTML = `<span class="text-sm sm:text-lg md:text-xl font-bold leading-none drop-shadow-sm">${num}</span>`;
+
+        tile.addEventListener('click', () => openTileModal(tile, num));
+        boardEl.appendChild(tile);
+      }
+    }
+
+    function openTileModal(tileEl, num) {
+      const item = tileVocabMap[num];
+      if (!item) return;
+
+      activeModalItem = item;
+      visitedSet.add(num);
+      tileEl.classList.add('visited');
+
+      const visualContainer = document.getElementById('tile-modal-visual');
+      renderVocabVisual(visualContainer, item);
+
+      const modal = document.getElementById('tile-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      speakVocab(item);
+    }
+
+    function replayModalAudio() {
+      if (activeModalItem) {
+        speakVocab(activeModalItem);
+      }
+    }
+
+    function closeTileModal() {
+      stopActiveVoice();
+      const modal = document.getElementById('tile-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      activeModalItem = null;
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeTileModal();
+        closeAssetModal();
+      }
+    });
+
+    /* =========================================================================
+       7. QUIZ MODE: 10-ITEM MASTERY QUEUE
+       ========================================================================= */
+    const TOTAL_QUIZ_ITEMS = 10;
+    let quizInitialized = false;
+    let quizQueue = [];
+    let masteredCount = 0;
+    let inputLocked = false;
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startQuiz() {
+      quizInitialized = true;
+      masteredCount = 0;
+      inputLocked = false;
+
+      const pool = [];
+      for (let i = 0; i < TOTAL_QUIZ_ITEMS; i++) {
+        pool.push({ ...VOCAB_ITEMS[i % VOCAB_ITEMS.length], quizUid: i + 1 });
+      }
+      quizQueue = shuffleArray(pool);
+
+      document.getElementById('quiz-active-panel').classList.remove('hidden');
+      document.getElementById('quiz-complete-panel').classList.add('hidden');
+      document.getElementById('quiz-complete-panel').classList.remove('flex');
+
+      renderQuizOptions();
+      updateQuizUI();
+      playCurrentQuizVoice();
+    }
+
+    function renderQuizOptions() {
+      const grid = document.getElementById('quiz-options-grid');
+      grid.innerHTML = '';
+
+      VOCAB_ITEMS.forEach((item, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.setAttribute('aria-label', item.speakText);
+        btn.dataset.vocabId = item.id;
+        const borderAccent = idx % 2 === 0
+          ? 'border-sky-300 hover:border-sky-400'
+          : 'border-emerald-300 hover:border-emerald-400';
+
+        btn.className = `icon-btn bg-white border-4 ${borderAccent} rounded-3xl p-4 sm:p-6 shadow-xl aspect-square overflow-hidden`;
+
+        const inner = document.createElement('div');
+        inner.className = 'w-[86%] h-[86%] flex items-center justify-center';
+        renderVocabVisual(inner, item);
+        btn.appendChild(inner);
+
+        btn.addEventListener('click', () => handleQuizAnswer(item.id, btn));
+        grid.appendChild(btn);
+      });
+    }
+
+    function updateQuizUI() {
+      const dotsEl = document.getElementById('quiz-dots');
+      dotsEl.innerHTML = '';
+      for (let i = 0; i < TOTAL_QUIZ_ITEMS; i++) {
+        const dot = document.createElement('span');
+        const isDone = i < masteredCount;
+        dot.className = `w-4 h-4 sm:w-5 sm:h-5 rounded-full transition-all duration-300 ${
+          isDone
+            ? 'bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.9)] scale-110'
+            : 'bg-sky-200/30 border border-sky-200/50'
+        }`;
+        dotsEl.appendChild(dot);
+      }
+    }
+
+    function playCurrentQuizVoice() {
+      if (quizQueue.length === 0) return;
+      speakVocab(quizQueue[0]);
+    }
+
+    function handleQuizAnswer(selectedId, btnEl) {
+      if (inputLocked || quizQueue.length === 0) return;
+      inputLocked = true;
+
+      const current = quizQueue[0];
+
+      if (selectedId === current.id) {
+        masteredCount++;
+        quizQueue.shift();
+
+        btnEl.classList.add('correct-glow', 'border-emerald-500');
+        playFireworksSound();
+        triggerFireworksAnimation(4);
+        updateQuizUI();
+
+        setTimeout(() => {
+          btnEl.classList.remove('correct-glow', 'border-emerald-500');
+          if (quizQueue.length === 0) {
+            finishQuiz();
+          } else {
+            inputLocked = false;
+            playCurrentQuizVoice();
+          }
+        }, 1200);
+      } else {
+        const missed = quizQueue.shift();
+        quizQueue.push(missed);
+
+        btnEl.classList.add('shake', 'border-rose-500');
+        triggerWrongFlash();
+        playFirecrackersSound();
+        updateQuizUI();
+
+        setTimeout(() => {
+          btnEl.classList.remove('shake', 'border-rose-500');
+          inputLocked = false;
+          playCurrentQuizVoice();
+        }, 1100);
+      }
+    }
+
+    function finishQuiz() {
+      document.getElementById('quiz-active-panel').classList.add('hidden');
+      const complete = document.getElementById('quiz-complete-panel');
+      complete.classList.remove('hidden');
+      complete.classList.add('flex');
+
+      playFireworksSound();
+      triggerFireworksAnimation(10);
+      setTimeout(() => triggerFireworksAnimation(7), 900);
+    }
+
+    /* =========================================================================
+       8. INITIALIZE
+       ========================================================================= */
+    window.addEventListener('DOMContentLoaded', () => {
+      buildBoard();
+    });
+  </script>
+</body>
+</html>
